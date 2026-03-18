@@ -1,0 +1,8 @@
+# depslib dependency file v1.0
+1773851133 source:c:\users\admin\desktop\bmtp-chupryna-ki25\lab7\prj\bmtp_lab7.1_chupryna\main.c
+	<stdio.h>
+	<stdlib.h>
+	<windows.h>
+	<wchar.h>
+	<wctype.h>
+
