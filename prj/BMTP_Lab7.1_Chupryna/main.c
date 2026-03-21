@@ -1,63 +1,59 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <windows.h>
 #include <wchar.h>
-#include <wctype.h>
-#include <locale.h>
+#include <fcntl.h>
+#include <io.h>
 
-void DisplayHeader() {
-    wprintf(L"========================================================\n");
-    wprintf(L"|            АНАЛІЗ ТЕКСТУ (Unicode UTF-8)             |\n");
-    wprintf(L"========================================================\n");
-    wprintf(L"| Обробка речення на наявність слова 'програма'        |\n");
-    wprintf(L"| Автор: Чуприна Станіслав, гр. КІ-25                     |\n");
-    wprintf(L"========================================================\n\n");
+void printAnnotation71() {
+    wprintf(L"======================================================\n");
+    wprintf(L"|                 АНОТАЦІЯ ПРОГРАМИ                  |\n");
+    wprintf(L"======================================================\n");
+    wprintf(L"| Програма шукає слово 'програма' у реченні.         |\n");
+    wprintf(L"| Розробник: Чуприна Станіслав, КІ-25                |\n");
+    wprintf(L"======================================================\n\n");
 }
 
 int main() {
-    setlocale(LC_ALL, ".UTF8");
-    SetConsoleCP(65001);
-    SetConsoleOutputCP(65001);
+    _setmode(_fileno(stdout), _O_U16TEXT);
+    _setmode(_fileno(stdin), _O_U16TEXT);
+    _setmode(_fileno(stderr), _O_U16TEXT);
 
-    DisplayHeader();
+    printAnnotation71();
+    wprintf(L"Введіть речення (закінчення '.', '!' або '?'):\n> ");
 
-    wprintf(L"Введіть речення (в кінці має бути '.', '!' або '?'):\n>> ");
-
-    wchar_t sentence[512];
-    HANDLE hIn = GetStdHandle(STD_INPUT_HANDLE);
-    DWORD readCount;
-
-    ReadConsoleW(hIn, sentence, 512, &readCount, NULL);
-
-    // Видаляємо зайві символи в кінці
-    while (readCount > 0 && (sentence[readCount - 1] == L'\r' || sentence[readCount - 1] == L'\n')) {
-        readCount--;
+    wchar_t textBuffer[512];
+    if (fgetws(textBuffer, 512, stdin) == NULL) {
+        return 1;
     }
-    sentence[readCount] = L'\0';
 
-    if (readCount == 0) {
-        wprintf(L"\n[Помилка] Ви не ввели текст.\n");
-    } else {
-        wchar_t last = sentence[readCount - 1];
-        if (last != L'.' && last != L'!' && last != L'?') {
-            wprintf(L"\n[Увага] Речення має закінчуватися розділовим знаком (., !, ?).\n");
-        } else {
-            // Перетворення в нижній регістр для пошуку без врахування регістру
-            wchar_t temp[512];
-            for (DWORD i = 0; i <= readCount; i++) {
-                temp[i] = towlower(sentence[i]);
-            }
-
-            if (wcsstr(temp, L"програма") != NULL) {
-                wprintf(L"\nРЕЗУЛЬТАТ: Слово 'програма' ЗНАЙДЕНО у тексті.\n");
-            } else {
-                wprintf(L"\nРЕЗУЛЬТАТ: Слово 'програма' НЕ ЗНАЙДЕНО.\n");
-            }
+    int idx = 0;
+    while (textBuffer[idx] != L'\0') {
+        wchar_t sym = textBuffer[idx];
+        if (sym >= L'А' && sym <= L'Я') {
+            textBuffer[idx] = sym + 32;
+        } else if (sym == L'І') {
+            textBuffer[idx] = L'і';
+        } else if (sym == L'Ї') {
+            textBuffer[idx] = L'ї';
+        } else if (sym == L'Є') {
+            textBuffer[idx] = L'є';
+        } else if (sym == L'Ґ') {
+            textBuffer[idx] = L'ґ';
+        } else if (sym >= L'A' && sym <= L'Z') {
+            textBuffer[idx] = sym + 32;
         }
+        idx++;
     }
 
-    wprintf(L"\nНатисніть Enter для завершення...");
-    fflush(stdin);
-    getwchar();
+    wprintf(L"\n---------------- РЕЗУЛЬТАТИ ----------------\n");
+    if (wcsstr(textBuffer, L"\x043F\x0440\x043E\x0433\x0440\x0430\x043C\x0430") != NULL) {
+        wprintf(L">> Слово 'програма' ЗНАЙДЕНО у тексті!\n");
+    } else {
+        wprintf(L">> Слово 'програма' НЕ ЗНАЙДЕНО у тексті.\n");
+    }
+    wprintf(L"--------------------------------------------\n\n");
+
+    wprintf(L"Натисніть Enter для виходу...");
+    fgetws(textBuffer, 512, stdin);
     return 0;
 }
